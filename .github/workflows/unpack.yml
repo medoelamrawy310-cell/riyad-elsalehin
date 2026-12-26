@@ -1,0 +1,21 @@
+name: unpack
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/unpack.yml', '000-UPLOAD-THIS.json']
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          test -f 000-UPLOAD-THIS.json || exit 0
+          python3 -c "import json,base64; s=json.load(open('000-UPLOAD-THIS.json'))['sites']['riyad-elsalehin']; [open(n,'wb').write(base64.b64decode(s[n])) for n in ('index.html','og.jpg')]"
+          git rm -q --cached 000-UPLOAD-THIS.json
+          git add index.html og.jpg
+          git config user.name "site-setup"
+          git config user.email "site-setup@users.noreply.github.com"
+          git commit -m "Unpack site files"
+          git push
